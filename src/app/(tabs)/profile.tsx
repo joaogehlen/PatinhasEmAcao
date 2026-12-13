@@ -170,6 +170,8 @@ export default function ProfileScreen() {
 
         {can('caso:manage') && (
           <Card style={styles.menu}>
+            <ListItem icon="sparkles" title="Painel da ONG" onPress={() => router.push('/painel')} />
+            <View style={styles.separator} />
             <ListItem icon="megaphone" title="Casos abertos" onPress={() => router.push('/casos')} />
             <View style={styles.separator} />
             <ListItem icon="phone" title="Acompanhamento pós-adoção" onPress={() => router.push('/adocoes/acompanhamento')} />

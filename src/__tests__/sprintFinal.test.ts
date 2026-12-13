@@ -1,5 +1,6 @@
 import { CasoService } from '@/application/services/CasoService';
 import { GastoService } from '@/application/services/GastoService';
+import { PainelService } from '@/application/services/PainelService';
 import { PosAdocaoService } from '@/application/services/PosAdocaoService';
 import type { ContatoPosAdocao } from '@/domain/entities/ContatoPosAdocao';
 import { isContatoDue } from '@/domain/entities/ContatoPosAdocao';
@@ -179,5 +180,19 @@ describe('acompanhamento pós-adoção (PB27)', () => {
     expect(isContatoDue({ dueOn: '2026-09-16', outcome: null }, '2026-09-16')).toBe(true);
     expect(isContatoDue({ dueOn: '2026-09-17', outcome: null }, '2026-09-16')).toBe(false);
     expect(isContatoDue({ dueOn: '2026-09-10', outcome: 'tudo_bem' }, '2026-09-16')).toBe(false);
+  });
+});
+
+describe('painel do admin', () => {
+  it('passa o início do período e recusa quem não é admin', async () => {
+    const calls: (string | null)[] = [];
+    const empty = { denuncias: 0, resgates: 0, adocoes: 0, devolucoes: 0, casosAbertos: 0, horasAteResgate: null };
+    const service = new PainelService({ resumo: async (since) => (calls.push(since), empty) }, fixedClock);
+    const admin = makeUser('admin');
+
+    await service.resumo(admin, 30);
+    await service.resumo(admin, null);
+    expect(calls).toEqual(['2026-08-15T12:00:00.000Z', null]);
+    await expect(service.resumo(makeUser('morador'), 30)).rejects.toBeInstanceOf(ForbiddenError);
   });
 });

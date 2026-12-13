@@ -337,6 +337,17 @@ export type Database = {
         Args: { target_animal: string };
         Returns: (AnimalStatusHistoryRow & { changed_by_name: string | null; changed_by_avatar: string | null })[];
       };
+      painel_resumo: {
+        Args: { p_desde: string | null };
+        Returns: {
+          denuncias: number;
+          resgates: number;
+          adocoes: number;
+          devolucoes: number;
+          casos_abertos: number;
+          horas_ate_resgate: number | string | null;
+        }[];
+      };
       prestacao_mensal: {
         Args: Record<PropertyKey, never>;
         Returns: { mes: string; entradas_cents: number; gastos_cents: number }[];

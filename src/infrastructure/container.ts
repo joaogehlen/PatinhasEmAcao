@@ -4,6 +4,7 @@ import { AuthService } from '@/application/services/AuthService';
 import { AvisoService } from '@/application/services/AvisoService';
 import { CasoService } from '@/application/services/CasoService';
 import { GastoService } from '@/application/services/GastoService';
+import { PainelService } from '@/application/services/PainelService';
 import { PosAdocaoService } from '@/application/services/PosAdocaoService';
 import { NoticiaService } from '@/application/services/NoticiaService';
 import { UserService } from '@/application/services/UserService';
@@ -15,6 +16,7 @@ import { OfflineFirstAnimalRepository } from './pendingReports';
 import { SupabaseAcionamentoRepository } from './repositories/SupabaseAcionamentoRepository';
 import { SupabaseAdocaoRepository } from './repositories/SupabaseAdocaoRepository';
 import { SupabaseContatoPosAdocaoRepository } from './repositories/SupabaseContatoPosAdocaoRepository';
+import { SupabasePainelRepository } from './repositories/SupabasePainelRepository';
 import { SupabaseGastoRepository } from './repositories/SupabaseGastoRepository';
 import { SupabaseAvisoRepository } from './repositories/SupabaseAvisoRepository';
 import { SupabaseNoticiaRepository } from './repositories/SupabaseNoticiaRepository';
@@ -32,6 +34,7 @@ export interface Services {
   casos: CasoService;
   gastos: GastoService;
   posAdocao: PosAdocaoService;
+  painel: PainelService;
 }
 
 /**
@@ -55,6 +58,7 @@ export function createServices(): Services {
     noticias: new NoticiaService(new SupabaseNoticiaRepository(), uuidGenerator, systemClock),
     adocoes: new AdocaoService(new SupabaseAdocaoRepository(), animalRepository, uuidGenerator, systemClock),
     avisos: new AvisoService(new SupabaseAvisoRepository(), systemClock),
+    painel: new PainelService(new SupabasePainelRepository(), systemClock),
     posAdocao: new PosAdocaoService(new SupabaseContatoPosAdocaoRepository(), animalRepository),
     gastos: new GastoService(new SupabaseGastoRepository(), uuidGenerator, systemClock),
     casos: new CasoService(animalRepository, new SupabaseAcionamentoRepository(), uuidGenerator, systemClock),
