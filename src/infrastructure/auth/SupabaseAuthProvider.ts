@@ -129,6 +129,26 @@ export class SupabaseAuthProvider implements AuthProvider {
     if (error) throw translateAuthError(error);
   }
 
+  /**
+   * O e-mail leva um código, não só um link: no Expo Go o link não volta para
+   * o app. Exige {{ .Token }} no template "Reset Password" (supabase/README.md).
+   */
+  async requestPasswordReset(email: string): Promise<void> {
+    const { error } = await supabase.auth.resetPasswordForEmail(email);
+    if (error) throw translateAuthError(error);
+  }
+
+  /**
+   * verifyOtp abre a sessão de recuperação; é com ela que updateUser grava a
+   * senha. A pessoa termina logada, como depois de entrar.
+   */
+  async resetPassword(email: string, code: string, newPassword: string): Promise<void> {
+    const { error: otpError } = await supabase.auth.verifyOtp({ email, token: code, type: 'recovery' });
+    if (otpError) throw translateAuthError(otpError);
+    const { error } = await supabase.auth.updateUser({ password: newPassword });
+    if (error) throw translateAuthError(error);
+  }
+
   createUser(input: CreateUserInput): Promise<User> {
     return this.invokeAdmin<User>('create', input);
   }
@@ -218,6 +238,12 @@ function translateAuthError(error: AuthError): DomainError {
     return new DomainError(
       'O acesso sem conta está desligado no servidor. Ative "Anonymous sign-ins" no painel do Supabase.',
     );
+  }
+  if (message.includes('token has expired or is invalid') || message.includes('otp')) {
+    return new ValidationError({ code: 'Código inválido ou expirado. Peça outro.' });
+  }
+  if (message.includes('should be different from the old password')) {
+    return new ValidationError({ password: 'A senha nova precisa ser diferente da antiga.' });
   }
   if (message.includes('rate limit') || message.includes('too many requests')) {
     return new DomainError('Muitas tentativas seguidas. Aguarde um minuto e tente de novo.');

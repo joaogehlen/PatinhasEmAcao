@@ -119,6 +119,21 @@ export class FakeAuthProvider implements AuthProvider {
     this.passwords.set(this.current.id, newPassword);
   }
 
+  /** Códigos enviados por e-mail, por endereço. */
+  readonly resetCodes = new Map<string, string>();
+
+  async requestPasswordReset(email: string) {
+    if (this.findByEmail(email)) this.resetCodes.set(email, '123456');
+  }
+
+  async resetPassword(email: string, code: string, newPassword: string) {
+    const user = this.findByEmail(email);
+    if (!user || this.resetCodes.get(email) !== code) throw new AuthenticationError('Código inválido ou expirado.');
+    this.resetCodes.delete(email);
+    this.passwords.set(user.id, newPassword);
+    this.setCurrent(user);
+  }
+
   /** Criação por admin não troca a sessão de quem criou. */
   async createUser(input: CreateUserInput) {
     return this.insert(input);

@@ -1,7 +1,7 @@
 import type { User } from '@/domain/entities/User';
 
 import type { AuthProvider } from '../ports';
-import { loginSchema, registerSchema } from '../validation/schemas';
+import { loginSchema, passwordResetRequestSchema, passwordResetSchema, registerSchema } from '../validation/schemas';
 import { validate } from '../validation/validate';
 
 /**
@@ -33,6 +33,16 @@ export class AuthService {
   /** Entra sem conta, para registrar uma denúncia e acompanhá-la. */
   continueAsGuest(): Promise<User> {
     return this.provider.signInAsGuest();
+  }
+
+  async requestPasswordReset(input: unknown): Promise<void> {
+    const { email } = validate(passwordResetRequestSchema, input);
+    await this.provider.requestPasswordReset(email);
+  }
+
+  async resetPassword(input: unknown): Promise<void> {
+    const { email, code, password } = validate(passwordResetSchema, input);
+    await this.provider.resetPassword(email, code, password);
   }
 
   logout(): Promise<void> {

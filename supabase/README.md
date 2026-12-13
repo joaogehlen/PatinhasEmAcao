@@ -11,7 +11,7 @@ No painel do [Supabase](https://supabase.com): **New project**.
 
 ## 2. Criar o esquema
 
-**SQL Editor → New query**, cole e rode **cada arquivo de [`migrations/`](migrations/) em ordem** (`0001_init.sql` até `0011_adocao_recusa_direta.sql`).
+**SQL Editor → New query**, cole e rode **cada arquivo de [`migrations/`](migrations/) em ordem** (`0001_init.sql` até `0015_painel.sql`).
 
 Isso cria as tabelas, os enums, os triggers, as policies de RLS e o bucket `animal-photos` (que guarda também as fotos das vaquinhas, na pasta `vaquinhas/`).
 
@@ -22,6 +22,20 @@ Projeto que já estava rodando: aplique só as migrações que faltam. Todas pod
 **Authentication → Sign In / Providers → Email** e desligue **Confirm email**.
 
 Sem isso o cadastro pelo app não abre sessão: o Supabase espera o clique no link de confirmação, e ainda não há deep link configurado. Se o app for a uso real, religue e implemente o deep link.
+
+### Código para trocar a senha esquecida
+
+**Authentication → Emails → Reset Password**: troque o corpo do e-mail para mostrar o código, não só o link. Por exemplo:
+
+```html
+<h2>Trocar a senha</h2>
+<p>Digite este código no app Patinhas em Ação:</p>
+<p style="font-size:24px;letter-spacing:4px"><strong>{{ .Token }}</strong></p>
+```
+
+O app não abre o link do e-mail (o Expo Go não tem deep link estável); sem `{{ .Token }}` no template, a tela "Esqueci minha senha" envia o e-mail mas a pessoa não tem o que digitar.
+
+O Supabase gratuito manda poucos e-mails por hora pelo servidor dele. Para uso real, configure um SMTP próprio em **Authentication → Emails → SMTP Settings**.
 
 ## 4. Criar as contas de demonstração
 

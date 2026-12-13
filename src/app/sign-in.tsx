@@ -251,6 +251,17 @@ export default function SignInScreen() {
                 }
               />
 
+              <Pressable
+                onPress={() => router.push({ pathname: '/forgot-password', params: email ? { email } : {} })}
+                accessibilityRole="button"
+                hitSlop={10}
+                style={({ pressed }) => [styles.forgot, pressed && { opacity: 0.6 }]}
+              >
+                <AppText variant="label" color={colors.textMuted}>
+                  Esqueci minha senha
+                </AppText>
+              </Pressable>
+
               <Button title="Entrar" onPress={handleSubmit} loading={submitting} />
 
               <Pressable
@@ -292,6 +303,7 @@ const styles = StyleSheet.create({
   flood: { position: 'absolute', backgroundColor: colors.primary },
   greeting: { textAlign: 'center', marginTop: spacing.xl, marginBottom: spacing.xl },
   form: { gap: spacing.xs },
+  forgot: { alignSelf: 'flex-end', minHeight: 44, justifyContent: 'center' },
   errorPill: {
     flexDirection: 'row',
     alignItems: 'center',

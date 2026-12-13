@@ -70,6 +70,7 @@ function RootNavigator() {
         <Stack.Protected guard={!isLoggedIn || isGuest}>
           <Stack.Screen name="sign-in" options={{ headerShown: false }} />
           <Stack.Screen name="sign-up" options={{ title: '' }} />
+          <Stack.Screen name="forgot-password" options={{ title: '' }} />
         </Stack.Protected>
 
         {/* O convidado também tem sessão, então entra aqui: o mapa e a

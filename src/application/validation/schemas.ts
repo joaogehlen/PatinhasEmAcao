@@ -75,6 +75,15 @@ export const userUpdateSchema = userProfileSchema.omit({ email: true }).extend({
   avatarUrl: z.string().url('Foto inválida.').nullable().optional(),
 });
 
+export const passwordResetRequestSchema = z.object({ email });
+
+/** O tamanho do código é configurável no Supabase (6 por padrão). */
+export const passwordResetSchema = z.object({
+  email,
+  code: z.string().trim().regex(/^\d{6,10}$/, 'Digite o código numérico do e-mail.'),
+  password,
+});
+
 export const loginSchema = z.object({
   email,
   password: z.string().min(1, 'Informe a senha.'),

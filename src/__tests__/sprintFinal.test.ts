@@ -1,17 +1,21 @@
+import { AuthService } from '@/application/services/AuthService';
 import { CasoService } from '@/application/services/CasoService';
 import { GastoService } from '@/application/services/GastoService';
 import { PainelService } from '@/application/services/PainelService';
 import { PosAdocaoService } from '@/application/services/PosAdocaoService';
 import type { ContatoPosAdocao } from '@/domain/entities/ContatoPosAdocao';
 import { isContatoDue } from '@/domain/entities/ContatoPosAdocao';
-import { DomainError, ForbiddenError, NotFoundError, ValidationError } from '@/domain/errors';
+import { AuthenticationError, DomainError, ForbiddenError, NotFoundError, ValidationError } from '@/domain/errors';
 
 import {
   InMemoryAcionamentoRepository,
   InMemoryAnimalRepository,
   InMemoryContatoPosAdocaoRepository,
   InMemoryGastoRepository,
+  FakeAuthProvider,
+  InMemoryUserRepository,
   fixedClock,
+  insertUser,
   makeAnimal,
   makeGuest,
   makeUser,
@@ -194,5 +198,36 @@ describe('painel do admin', () => {
     await service.resumo(admin, null);
     expect(calls).toEqual(['2026-08-15T12:00:00.000Z', null]);
     await expect(service.resumo(makeUser('morador'), 30)).rejects.toBeInstanceOf(ForbiddenError);
+  });
+});
+
+describe('esqueci minha senha', () => {
+  function setup() {
+    const repo = new InMemoryUserRepository();
+    const provider = new FakeAuthProvider(repo);
+    const morador = makeUser('morador');
+    insertUser(repo, provider, morador);
+    return { provider, auth: new AuthService(provider), morador };
+  }
+
+  it('troca a senha com o código e entra', async () => {
+    const { provider, auth, morador } = setup();
+    await auth.requestPasswordReset({ email: morador.email });
+    await auth.resetPassword({ email: morador.email, code: '123456', password: 'nova-senha' });
+    expect(provider.current?.id).toBe(morador.id);
+    await expect(auth.login({ email: morador.email, password: 'nova-senha' })).resolves.toMatchObject({ id: morador.id });
+  });
+
+  it('recusa código errado, código não numérico e senha curta', async () => {
+    const { auth, morador } = setup();
+    await auth.requestPasswordReset({ email: morador.email });
+    await expect(auth.resetPassword({ email: morador.email, code: '000000', password: 'nova-senha' })).rejects.toBeInstanceOf(AuthenticationError);
+    await expect(auth.resetPassword({ email: morador.email, code: 'abc', password: 'nova-senha' })).rejects.toBeInstanceOf(ValidationError);
+    await expect(auth.resetPassword({ email: morador.email, code: '123456', password: '123' })).rejects.toBeInstanceOf(ValidationError);
+  });
+
+  it('e-mail sem conta não dá erro, para não revelar quem usa o app', async () => {
+    const { auth } = setup();
+    await expect(auth.requestPasswordReset({ email: 'ninguem@teste.com' })).resolves.toBeUndefined();
   });
 });

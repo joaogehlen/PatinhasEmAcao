@@ -51,6 +51,13 @@ export interface AuthProvider {
   signInAsGuest(): Promise<User>;
   signOut(): Promise<void>;
   changePassword(currentPassword: string, newPassword: string): Promise<void>;
+  /**
+   * Envia por e-mail um código para trocar a senha esquecida. Não diz se o
+   * e-mail tem conta: a resposta é a mesma, para não revelar quem usa o app.
+   */
+  requestPasswordReset(email: string): Promise<void>;
+  /** Confere o código e grava a senha nova. Quem troca fica com a sessão aberta. */
+  resetPassword(email: string, code: string, newPassword: string): Promise<void>;
   /** Criação por administrador, com perfil arbitrário. */
   createUser(input: CreateUserInput): Promise<User>;
   /** Notifica login, logout e expiração de sessão. Devolve o cancelamento. */
