@@ -2,6 +2,7 @@ import type { Acionamento } from '@/domain/entities/Acionamento';
 import type { Adocao } from '@/domain/entities/Adocao';
 import type { Animal, AnimalStatusChange } from '@/domain/entities/Animal';
 import type { Aviso } from '@/domain/entities/Aviso';
+import type { ContatoPosAdocao } from '@/domain/entities/ContatoPosAdocao';
 import type { Gasto } from '@/domain/entities/Gasto';
 import type { Noticia } from '@/domain/entities/Noticia';
 import type { User } from '@/domain/entities/User';
@@ -16,6 +17,7 @@ import type {
   AnimalRow,
   AnimalStatusHistoryRow,
   AvisoRow,
+  ContatoPosAdocaoDetalheRow,
   GastoInsert,
   GastoRow,
   NoticiaInsert,
@@ -286,6 +288,23 @@ export function fromGasto(gasto: Gasto): GastoInsert {
     vaquinha_id: gasto.vaquinhaId,
     spent_on: gasto.spentOn,
     created_by: gasto.createdBy,
+  };
+}
+
+export function toContatoPosAdocao(row: ContatoPosAdocaoDetalheRow): ContatoPosAdocao {
+  return {
+    id: row.id,
+    adocaoId: row.adocao_id,
+    dueOn: row.due_on,
+    doneAt: row.done_at,
+    outcome: row.outcome,
+    note: row.note,
+    doneBy: row.done_by,
+    animalId: row.animal_id,
+    animalName: row.animal_name,
+    animalPhoto: row.animal_photo,
+    requesterName: row.requester_name,
+    requesterPhone: row.requester_phone,
   };
 }
 

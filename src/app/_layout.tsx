@@ -129,6 +129,7 @@ function RootNavigator() {
 
           <Stack.Protected guard={can('adocao:review')}>
             <Stack.Screen name="adocoes/fila" options={{ title: 'Pedidos de adoção' }} />
+            <Stack.Screen name="adocoes/acompanhamento" options={{ title: 'Pós-adoção' }} />
           </Stack.Protected>
 
           <Stack.Protected guard={can('contas:view')}>

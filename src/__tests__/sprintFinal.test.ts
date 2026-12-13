@@ -1,10 +1,14 @@
 import { CasoService } from '@/application/services/CasoService';
 import { GastoService } from '@/application/services/GastoService';
-import { ForbiddenError, NotFoundError, ValidationError } from '@/domain/errors';
+import { PosAdocaoService } from '@/application/services/PosAdocaoService';
+import type { ContatoPosAdocao } from '@/domain/entities/ContatoPosAdocao';
+import { isContatoDue } from '@/domain/entities/ContatoPosAdocao';
+import { DomainError, ForbiddenError, NotFoundError, ValidationError } from '@/domain/errors';
 
 import {
   InMemoryAcionamentoRepository,
   InMemoryAnimalRepository,
+  InMemoryContatoPosAdocaoRepository,
   InMemoryGastoRepository,
   fixedClock,
   makeAnimal,
@@ -119,5 +123,61 @@ describe('prestação de contas (PB19, PB29)', () => {
     await service.add(admin, { ...valid, vaquinhaId });
     await service.add(admin, valid);
     expect(await service.list(admin, { vaquinhaId })).toHaveLength(1);
+  });
+});
+
+describe('acompanhamento pós-adoção (PB27)', () => {
+  function contato(overrides: Partial<ContatoPosAdocao>): ContatoPosAdocao {
+    return { id: 'c1', adocaoId: 'ad1', dueOn: '2026-09-16', doneAt: null, outcome: null, note: null, doneBy: null, animalId: 'animal-1', ...overrides };
+  }
+
+  function setup() {
+    const animals = new InMemoryAnimalRepository();
+    const repo = new InMemoryContatoPosAdocaoRepository();
+    animals.rows.set('animal-1', makeAnimal({ status: 'adotado' }));
+    return { animals, repo, service: new PosAdocaoService(repo, animals), admin: makeUser('admin') };
+  }
+
+  it('lista os pendentes por data e tira os da adoção devolvida', async () => {
+    const { repo, service, admin } = setup();
+    repo.rows.push(
+      contato({ id: 'c2', dueOn: '2026-09-21' }),
+      contato({ id: 'c1', dueOn: '2026-09-16' }),
+      contato({ id: 'feito', dueOn: '2026-09-15', outcome: 'tudo_bem' }),
+      contato({ id: 'x1', adocaoId: 'ad2', dueOn: '2026-09-16', outcome: 'devolvido' }),
+      contato({ id: 'x2', adocaoId: 'ad2', dueOn: '2026-09-21' }),
+    );
+    expect((await service.pending(admin)).map((c) => c.id)).toEqual(['c1', 'c2']);
+  });
+
+  it('devolução volta o animal para disponível, com histórico', async () => {
+    const { animals, repo, service, admin } = setup();
+    repo.rows.push(contato({}));
+
+    await service.register(admin, 'c1', 'devolvido', 'Não se adaptou ao gato da casa.');
+    expect(repo.rows[0]).toMatchObject({ outcome: 'devolvido', note: 'Não se adaptou ao gato da casa.' });
+    expect(animals.rows.get('animal-1')?.status).toBe('disponivel');
+    expect(animals.history.at(-1)).toMatchObject({ fromStatus: 'adotado', toStatus: 'disponivel' });
+  });
+
+  it('tudo bem não mexe no animal; registro é único e o resultado é obrigatório', async () => {
+    const { animals, repo, service, admin } = setup();
+    repo.rows.push(contato({}));
+
+    await expect(service.register(admin, 'c1', 'talvez')).rejects.toBeInstanceOf(DomainError);
+    await service.register(admin, 'c1', 'tudo_bem');
+    expect(animals.rows.get('animal-1')?.status).toBe('adotado');
+    await expect(service.register(admin, 'c1', 'tudo_bem')).rejects.toBeInstanceOf(DomainError);
+  });
+
+  it('morador não acompanha', async () => {
+    const { service } = setup();
+    await expect(service.pending(makeUser('morador'))).rejects.toBeInstanceOf(ForbiddenError);
+  });
+
+  it('lembrete vence no dia combinado', () => {
+    expect(isContatoDue({ dueOn: '2026-09-16', outcome: null }, '2026-09-16')).toBe(true);
+    expect(isContatoDue({ dueOn: '2026-09-17', outcome: null }, '2026-09-16')).toBe(false);
+    expect(isContatoDue({ dueOn: '2026-09-10', outcome: 'tudo_bem' }, '2026-09-16')).toBe(false);
   });
 });

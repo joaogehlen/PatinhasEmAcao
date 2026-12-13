@@ -4,10 +4,11 @@ import { useCallback, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { ADOCAO_STATUS_LABELS, HOUSING_LABELS, type AdocaoStatus } from '@/domain/entities/Adocao';
+import { CONTATO_OUTCOME_LABELS } from '@/domain/entities/ContatoPosAdocao';
 import { AdocaoCard, AdocaoStatusPill } from '@/presentation/components/AdocaoCard';
 import { Icon } from '@/presentation/components/Icon';
 import { AppText, Avatar, Card, FormError, SectionHeader, TextField } from '@/presentation/components/ui';
-import { describeError, formatDateTime } from '@/presentation/format';
+import { describeError, formatDateTime, formatDay } from '@/presentation/format';
 import { useFocusedQuery } from '@/presentation/hooks/useFocusedQuery';
 import { useAuth, useCurrentUser, useServices } from '@/presentation/providers/AppProviders';
 import { adocaoStyles, colors, radius, spacing } from '@/presentation/theme';
@@ -19,13 +20,22 @@ import { adocaoStyles, colors, radius, spacing } from '@/presentation/theme';
  */
 export default function AdocaoDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { adocoes } = useServices();
+  const { adocoes, posAdocao } = useServices();
   const actor = useCurrentUser();
   const { can } = useAuth();
   const router = useRouter();
+  const isReviewer = can('adocao:review');
 
-  const query = useCallback(() => adocoes.getById(actor, id), [adocoes, actor, id]);
-  const { data: adocao, error, loading, reload } = useFocusedQuery(query);
+  const query = useCallback(async () => {
+    const adocao = await adocoes.getById(actor, id);
+    // Contatos pós-adoção (RF0020): só existem depois de aprovado, e só o admin vê.
+    const contatos =
+      isReviewer && adocao.status === 'aprovada' ? await posAdocao.forAdocao(actor, id).catch(() => []) : [];
+    return { adocao, contatos };
+  }, [adocoes, posAdocao, actor, id, isReviewer]);
+  const { data, error, loading, reload } = useFocusedQuery(query);
+  const adocao = data?.adocao;
+  const contatos = data?.contatos ?? [];
   const [note, setNote] = useState('');
   const [changing, setChanging] = useState(false);
 
@@ -39,7 +49,6 @@ export default function AdocaoDetailScreen() {
   }
 
   const nextStatuses = adocoes.allowedNextStatuses(actor, adocao);
-  const isReviewer = can('adocao:review');
 
   async function run(action: () => Promise<unknown>) {
     setChanging(true);
@@ -116,6 +125,24 @@ export default function AdocaoDetailScreen() {
           {adocao.requesterEmail && (
             <ContactRow icon="mail" label={adocao.requesterEmail} onPress={() => Linking.openURL(`mailto:${adocao.requesterEmail}`)} />
           )}
+        </Card>
+      )}
+
+      {contatos.length > 0 && (
+        <Card style={{ gap: spacing.md }}>
+          <SectionHeader title="Acompanhamento" icon="phone" action={{ label: 'Ver todos', onPress: () => router.push('/adocoes/acompanhamento') }} />
+          {contatos.map((contato) => (
+            <View key={contato.id} style={{ gap: 2 }}>
+              <AppText variant="bodyStrong" color={contato.outcome ? colors.text : colors.textMuted}>
+                {formatDay(contato.dueOn)} · {contato.outcome ? CONTATO_OUTCOME_LABELS[contato.outcome] : 'Pendente'}
+              </AppText>
+              {contato.note && (
+                <AppText variant="body" color={colors.textSoft}>
+                  {contato.note}
+                </AppText>
+              )}
+            </View>
+          ))}
         </Card>
       )}
 

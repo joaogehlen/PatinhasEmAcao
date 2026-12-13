@@ -4,6 +4,7 @@ import { AuthService } from '@/application/services/AuthService';
 import { AvisoService } from '@/application/services/AvisoService';
 import { CasoService } from '@/application/services/CasoService';
 import { GastoService } from '@/application/services/GastoService';
+import { PosAdocaoService } from '@/application/services/PosAdocaoService';
 import { NoticiaService } from '@/application/services/NoticiaService';
 import { UserService } from '@/application/services/UserService';
 import { VaquinhaService } from '@/application/services/VaquinhaService';
@@ -13,6 +14,7 @@ import { SupabaseAuthProvider } from './auth/SupabaseAuthProvider';
 import { OfflineFirstAnimalRepository } from './pendingReports';
 import { SupabaseAcionamentoRepository } from './repositories/SupabaseAcionamentoRepository';
 import { SupabaseAdocaoRepository } from './repositories/SupabaseAdocaoRepository';
+import { SupabaseContatoPosAdocaoRepository } from './repositories/SupabaseContatoPosAdocaoRepository';
 import { SupabaseGastoRepository } from './repositories/SupabaseGastoRepository';
 import { SupabaseAvisoRepository } from './repositories/SupabaseAvisoRepository';
 import { SupabaseNoticiaRepository } from './repositories/SupabaseNoticiaRepository';
@@ -29,6 +31,7 @@ export interface Services {
   avisos: AvisoService;
   casos: CasoService;
   gastos: GastoService;
+  posAdocao: PosAdocaoService;
 }
 
 /**
@@ -52,6 +55,7 @@ export function createServices(): Services {
     noticias: new NoticiaService(new SupabaseNoticiaRepository(), uuidGenerator, systemClock),
     adocoes: new AdocaoService(new SupabaseAdocaoRepository(), animalRepository, uuidGenerator, systemClock),
     avisos: new AvisoService(new SupabaseAvisoRepository(), systemClock),
+    posAdocao: new PosAdocaoService(new SupabaseContatoPosAdocaoRepository(), animalRepository),
     gastos: new GastoService(new SupabaseGastoRepository(), uuidGenerator, systemClock),
     casos: new CasoService(animalRepository, new SupabaseAcionamentoRepository(), uuidGenerator, systemClock),
   };

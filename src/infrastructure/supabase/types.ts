@@ -7,6 +7,7 @@ import type {
 } from '@/domain/entities/Animal';
 import type { AdocaoStatus, HousingType } from '@/domain/entities/Adocao';
 import type { AvisoKind } from '@/domain/entities/Aviso';
+import type { ContatoOutcome } from '@/domain/entities/ContatoPosAdocao';
 import type { GastoCategory } from '@/domain/entities/Gasto';
 import type { UserRole } from '@/domain/entities/User';
 
@@ -180,6 +181,26 @@ export type GastoRow = {
   created_at: string;
 };
 
+/** Lembrete pós-adoção (0014). Nasce pelo trigger; o cliente só grava o resultado. */
+export type ContatoPosAdocaoRow = {
+  id: string;
+  adocao_id: string;
+  due_on: string;
+  done_at: string | null;
+  outcome: ContatoOutcome | null;
+  note: string | null;
+  done_by: string | null;
+  created_at: string;
+};
+
+export type ContatoPosAdocaoDetalheRow = ContatoPosAdocaoRow & {
+  animal_id: string | null;
+  animal_name: string | null;
+  animal_photo: string | null;
+  requester_name: string | null;
+  requester_phone: string | null;
+};
+
 /**
  * Colunas que o cliente escreve. created_at e updated_at ficam de fora: são
  * do banco. O id vai junto porque os serviços já geram o UUID antes de gravar.
@@ -270,6 +291,13 @@ export type Database = {
         Update: Partial<GastoInsert>;
         Relationships: [];
       };
+      contatos_pos_adocao: {
+        Row: ContatoPosAdocaoRow;
+        // Sem policy de INSERT: o tipo existe porque o postgrest-js exige.
+        Insert: ContatoPosAdocaoRow;
+        Update: Partial<Pick<ContatoPosAdocaoRow, 'outcome' | 'note'>>;
+        Relationships: [];
+      };
       acionamentos: {
         Row: AcionamentoRow;
         Insert: AcionamentoInsert;
@@ -281,6 +309,10 @@ export type Database = {
     Views: {
       adocoes_detalhe: {
         Row: AdocaoDetalheRow;
+        Relationships: [];
+      };
+      contatos_pos_adocao_detalhe: {
+        Row: ContatoPosAdocaoDetalheRow;
         Relationships: [];
       };
       acionamentos_detalhe: {

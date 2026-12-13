@@ -3,6 +3,7 @@ import type { Acionamento } from '@/domain/entities/Acionamento';
 import type { Adocao, AdocaoStatus } from '@/domain/entities/Adocao';
 import type { Animal, AnimalStatus, AnimalStatusChange } from '@/domain/entities/Animal';
 import type { Aviso } from '@/domain/entities/Aviso';
+import type { ContatoOutcome, ContatoPosAdocao } from '@/domain/entities/ContatoPosAdocao';
 import type { Gasto, MesContas } from '@/domain/entities/Gasto';
 import type { Noticia } from '@/domain/entities/Noticia';
 import type { Vaquinha, VaquinhaEntrada } from '@/domain/entities/Vaquinha';
@@ -12,6 +13,7 @@ import type { AcionamentoFilters, AcionamentoRepository } from '@/domain/reposit
 import type { AdocaoFilters, AdocaoRepository } from '@/domain/repositories/AdocaoRepository';
 import type { AnimalFilters, AnimalRepository } from '@/domain/repositories/AnimalRepository';
 import type { GastoFilters, GastoRepository } from '@/domain/repositories/GastoRepository';
+import type { ContatoPosAdocaoRepository } from '@/domain/repositories/ContatoPosAdocaoRepository';
 import type { AvisoRepository } from '@/domain/repositories/AvisoRepository';
 import type { NoticiaRepository } from '@/domain/repositories/NoticiaRepository';
 import type { UserFilters, UserRepository } from '@/domain/repositories/UserRepository';
@@ -401,6 +403,22 @@ export class InMemoryGastoRepository implements GastoRepository {
   }
   async monthly() {
     return this.months;
+  }
+}
+
+export class InMemoryContatoPosAdocaoRepository implements ContatoPosAdocaoRepository {
+  readonly rows: ContatoPosAdocao[] = [];
+
+  async list(filters: { adocaoId?: string } = {}) {
+    return this.rows
+      .filter((c) => !filters.adocaoId || c.adocaoId === filters.adocaoId)
+      .sort((a, b) => a.dueOn.localeCompare(b.dueOn));
+  }
+  async findById(id: string) {
+    return this.rows.find((c) => c.id === id) ?? null;
+  }
+  async register(id: string, outcome: ContatoOutcome, note: string | null) {
+    Object.assign(this.rows.find((c) => c.id === id)!, { outcome, note, doneAt: fixedClock.nowIso() });
   }
 }
 
