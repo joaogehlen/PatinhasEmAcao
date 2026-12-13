@@ -2,6 +2,7 @@ import type { Acionamento } from '@/domain/entities/Acionamento';
 import type { Adocao } from '@/domain/entities/Adocao';
 import type { Animal, AnimalStatusChange } from '@/domain/entities/Animal';
 import type { Aviso } from '@/domain/entities/Aviso';
+import type { Gasto } from '@/domain/entities/Gasto';
 import type { Noticia } from '@/domain/entities/Noticia';
 import type { User } from '@/domain/entities/User';
 import type { Vaquinha, VaquinhaEntrada } from '@/domain/entities/Vaquinha';
@@ -15,6 +16,8 @@ import type {
   AnimalRow,
   AnimalStatusHistoryRow,
   AvisoRow,
+  GastoInsert,
+  GastoRow,
   NoticiaInsert,
   NoticiaRow,
   ProfileRow,
@@ -258,6 +261,31 @@ export function toAcionamento(row: AcionamentoDetalheRow): Acionamento {
     createdAt: row.created_at,
     adminName: row.admin_name,
     adminAvatar: row.admin_avatar,
+  };
+}
+
+export function toGasto(row: GastoRow): Gasto {
+  return {
+    id: row.id,
+    amountCents: row.amount_cents,
+    description: row.description,
+    category: row.category,
+    vaquinhaId: row.vaquinha_id,
+    spentOn: row.spent_on,
+    createdBy: row.created_by,
+    createdAt: row.created_at,
+  };
+}
+
+export function fromGasto(gasto: Gasto): GastoInsert {
+  return {
+    id: gasto.id,
+    amount_cents: gasto.amountCents,
+    description: gasto.description,
+    category: gasto.category,
+    vaquinha_id: gasto.vaquinhaId,
+    spent_on: gasto.spentOn,
+    created_by: gasto.createdBy,
   };
 }
 

@@ -131,6 +131,14 @@ function RootNavigator() {
             <Stack.Screen name="adocoes/fila" options={{ title: 'Pedidos de adoção' }} />
           </Stack.Protected>
 
+          <Stack.Protected guard={can('contas:view')}>
+            <Stack.Screen name="contas/index" options={{ title: 'Prestação de contas' }} />
+          </Stack.Protected>
+
+          <Stack.Protected guard={can('contas:manage')}>
+            <Stack.Screen name="contas/new" options={{ title: 'Lançar gasto', presentation: 'modal' }} />
+          </Stack.Protected>
+
           <Stack.Protected guard={can('caso:manage')}>
             <Stack.Screen name="casos/index" options={{ title: 'Casos abertos' }} />
             <Stack.Screen name="casos/acionar/[animalId]" options={{ title: 'Acionar equipe', presentation: 'modal' }} />

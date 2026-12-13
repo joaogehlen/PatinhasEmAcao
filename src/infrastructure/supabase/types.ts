@@ -7,6 +7,7 @@ import type {
 } from '@/domain/entities/Animal';
 import type { AdocaoStatus, HousingType } from '@/domain/entities/Adocao';
 import type { AvisoKind } from '@/domain/entities/Aviso';
+import type { GastoCategory } from '@/domain/entities/Gasto';
 import type { UserRole } from '@/domain/entities/User';
 
 /**
@@ -168,6 +169,17 @@ export type AcionamentoDetalheRow = AcionamentoRow & {
   admin_avatar: string | null;
 };
 
+export type GastoRow = {
+  id: string;
+  amount_cents: number;
+  description: string;
+  category: GastoCategory;
+  vaquinha_id: string | null;
+  spent_on: string;
+  created_by: string | null;
+  created_at: string;
+};
+
 /**
  * Colunas que o cliente escreve. created_at e updated_at ficam de fora: são
  * do banco. O id vai junto porque os serviços já geram o UUID antes de gravar.
@@ -190,6 +202,7 @@ export type AdocaoInsert = Omit<AdocaoRow, 'created_at' | 'updated_at' | 'review
 export type AdocaoUpdate = Partial<Pick<AdocaoRow, 'status' | 'review_note'>>;
 /** Avisos nascem nos triggers; o cliente só marca como lido. */
 export type AvisoUpdate = Partial<Pick<AvisoRow, 'read_at'>>;
+export type GastoInsert = Omit<GastoRow, 'created_at'>;
 export type AcionamentoInsert = Pick<AcionamentoRow, 'id' | 'animal_id' | 'admin_id' | 'note'>;
 
 export type Database = {
@@ -250,6 +263,13 @@ export type Database = {
         Update: AvisoUpdate;
         Relationships: [];
       };
+      gastos: {
+        Row: GastoRow;
+        Insert: GastoInsert;
+        // Sem policy de UPDATE: lançamento errado é removido e lançado de novo.
+        Update: Partial<GastoInsert>;
+        Relationships: [];
+      };
       acionamentos: {
         Row: AcionamentoRow;
         Insert: AcionamentoInsert;
@@ -284,6 +304,10 @@ export type Database = {
       animal_history: {
         Args: { target_animal: string };
         Returns: (AnimalStatusHistoryRow & { changed_by_name: string | null; changed_by_avatar: string | null })[];
+      };
+      prestacao_mensal: {
+        Args: Record<PropertyKey, never>;
+        Returns: { mes: string; entradas_cents: number; gastos_cents: number }[];
       };
       soft_delete_user: {
         Args: { target_id: string };

@@ -7,6 +7,7 @@ import {
   ANIMAL_TEMPERAMENTS,
 } from '@/domain/entities/Animal';
 import { HOUSING_TYPES } from '@/domain/entities/Adocao';
+import { GASTO_CATEGORIES } from '@/domain/entities/Gasto';
 import { MAX_NOTICIA_PHOTOS } from '@/domain/entities/Noticia';
 import { USER_ROLES } from '@/domain/entities/User';
 import { MAX_VAQUINHA_PHOTOS } from '@/domain/entities/Vaquinha';
@@ -114,6 +115,19 @@ export const vaquinhaEntradaSchema = z.object({
     .positive('O valor precisa ser maior que zero.')
     .max(100_000_000, 'Valor acima do esperado.'),
   note: optionalText(200),
+});
+
+/** Gasto da ONG (0013). O dia vem como AAAA-MM-DD e não pode ser futuro. */
+export const gastoInputSchema = z.object({
+  amountCents: vaquinhaEntradaSchema.shape.amountCents,
+  description: z.string().trim().min(3, 'Descreva o gasto (mínimo 3 letras).').max(200, 'Máximo de 200 caracteres.'),
+  category: z.enum(GASTO_CATEGORIES, { message: 'Selecione a categoria.' }),
+  vaquinhaId: z.string().uuid('Vaquinha inválida.').nullable(),
+  spentOn: z
+    .string({ message: 'Informe a data.' })
+    .regex(/^\d{4}-\d{2}-\d{2}$/, 'Use o formato dd/mm/aaaa.')
+    .refine((value) => !Number.isNaN(Date.parse(value)), 'Data inválida.')
+    .refine((value) => value <= new Date().toISOString().slice(0, 10), 'A data não pode estar no futuro.'),
 });
 
 /** Notícia do mural. Vincula um animal OU uma vaquinha, nunca os dois. */

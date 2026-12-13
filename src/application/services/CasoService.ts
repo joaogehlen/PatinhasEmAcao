@@ -64,7 +64,7 @@ export class CasoService {
   }
 
   /** Acionamentos de um caso, mais recentes primeiro. */
-  history(actor: User, animalId: string): Promise<Acionamento[]> {
+  async history(actor: User, animalId: string): Promise<Acionamento[]> {
     this.require(actor);
     return this.acionamentos.list({ animalIds: [animalId] });
   }

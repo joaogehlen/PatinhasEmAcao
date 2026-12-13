@@ -3,6 +3,7 @@ import { AnimalService } from '@/application/services/AnimalService';
 import { AuthService } from '@/application/services/AuthService';
 import { AvisoService } from '@/application/services/AvisoService';
 import { CasoService } from '@/application/services/CasoService';
+import { GastoService } from '@/application/services/GastoService';
 import { NoticiaService } from '@/application/services/NoticiaService';
 import { UserService } from '@/application/services/UserService';
 import { VaquinhaService } from '@/application/services/VaquinhaService';
@@ -12,6 +13,7 @@ import { SupabaseAuthProvider } from './auth/SupabaseAuthProvider';
 import { OfflineFirstAnimalRepository } from './pendingReports';
 import { SupabaseAcionamentoRepository } from './repositories/SupabaseAcionamentoRepository';
 import { SupabaseAdocaoRepository } from './repositories/SupabaseAdocaoRepository';
+import { SupabaseGastoRepository } from './repositories/SupabaseGastoRepository';
 import { SupabaseAvisoRepository } from './repositories/SupabaseAvisoRepository';
 import { SupabaseNoticiaRepository } from './repositories/SupabaseNoticiaRepository';
 import { SupabaseUserRepository } from './repositories/SupabaseUserRepository';
@@ -26,6 +28,7 @@ export interface Services {
   adocoes: AdocaoService;
   avisos: AvisoService;
   casos: CasoService;
+  gastos: GastoService;
 }
 
 /**
@@ -49,6 +52,7 @@ export function createServices(): Services {
     noticias: new NoticiaService(new SupabaseNoticiaRepository(), uuidGenerator, systemClock),
     adocoes: new AdocaoService(new SupabaseAdocaoRepository(), animalRepository, uuidGenerator, systemClock),
     avisos: new AvisoService(new SupabaseAvisoRepository(), systemClock),
+    gastos: new GastoService(new SupabaseGastoRepository(), uuidGenerator, systemClock),
     casos: new CasoService(animalRepository, new SupabaseAcionamentoRepository(), uuidGenerator, systemClock),
   };
 }

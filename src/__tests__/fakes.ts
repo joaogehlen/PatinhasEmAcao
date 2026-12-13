@@ -3,6 +3,7 @@ import type { Acionamento } from '@/domain/entities/Acionamento';
 import type { Adocao, AdocaoStatus } from '@/domain/entities/Adocao';
 import type { Animal, AnimalStatus, AnimalStatusChange } from '@/domain/entities/Animal';
 import type { Aviso } from '@/domain/entities/Aviso';
+import type { Gasto, MesContas } from '@/domain/entities/Gasto';
 import type { Noticia } from '@/domain/entities/Noticia';
 import type { Vaquinha, VaquinhaEntrada } from '@/domain/entities/Vaquinha';
 import type { User, UserRole } from '@/domain/entities/User';
@@ -10,6 +11,7 @@ import { AuthenticationError, ConflictError } from '@/domain/errors';
 import type { AcionamentoFilters, AcionamentoRepository } from '@/domain/repositories/AcionamentoRepository';
 import type { AdocaoFilters, AdocaoRepository } from '@/domain/repositories/AdocaoRepository';
 import type { AnimalFilters, AnimalRepository } from '@/domain/repositories/AnimalRepository';
+import type { GastoFilters, GastoRepository } from '@/domain/repositories/GastoRepository';
 import type { AvisoRepository } from '@/domain/repositories/AvisoRepository';
 import type { NoticiaRepository } from '@/domain/repositories/NoticiaRepository';
 import type { UserFilters, UserRepository } from '@/domain/repositories/UserRepository';
@@ -379,6 +381,26 @@ export class InMemoryAcionamentoRepository implements AcionamentoRepository {
   }
   async create(acionamento: Acionamento) {
     this.rows.push(acionamento);
+  }
+}
+
+export class InMemoryGastoRepository implements GastoRepository {
+  readonly rows: Gasto[] = [];
+  months: MesContas[] = [];
+
+  async list(filters: GastoFilters = {}) {
+    return this.rows
+      .filter((g) => !filters.vaquinhaId || g.vaquinhaId === filters.vaquinhaId)
+      .sort((a, b) => b.spentOn.localeCompare(a.spentOn));
+  }
+  async create(gasto: Gasto) {
+    this.rows.push(gasto);
+  }
+  async delete(id: string) {
+    this.rows.splice(this.rows.findIndex((g) => g.id === id), 1);
+  }
+  async monthly() {
+    return this.months;
   }
 }
 

@@ -23,10 +23,12 @@ export type Permission =
   | 'adocao:request'
   | 'adocao:review'
   | 'aviso:view'
-  | 'caso:manage';
+  | 'caso:manage'
+  | 'contas:view'
+  | 'contas:manage';
 
 const ROLE_PERMISSIONS: Record<UserRole, readonly Permission[]> = {
-  morador: ['animal:create', 'animal:viewAll', 'vaquinha:view', 'noticia:view', 'adocao:request', 'aviso:view'],
+  morador: ['animal:create', 'animal:viewAll', 'vaquinha:view', 'noticia:view', 'adocao:request', 'aviso:view', 'contas:view'],
   admin: [
     'animal:create',
     'animal:update',
@@ -43,6 +45,8 @@ const ROLE_PERMISSIONS: Record<UserRole, readonly Permission[]> = {
     'adocao:review',
     'aviso:view',
     'caso:manage',
+    'contas:view',
+    'contas:manage',
   ],
 };
 

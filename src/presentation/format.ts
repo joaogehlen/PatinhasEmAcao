@@ -11,6 +11,36 @@ export function formatDate(iso: string): string {
   return new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' });
 }
 
+const MONTHS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+
+/**
+ * Datas sem hora (AAAA-MM-DD) são lidas pelos números, não por new Date():
+ * new Date('2026-09-10') é meia-noite UTC, que no Brasil ainda é dia 9.
+ */
+export function formatDay(ymd: string): string {
+  const [year, month, day] = ymd.split('-');
+  return `${day}/${month}/${year}`;
+}
+
+/** "set/26" a partir de AAAA-MM-DD. */
+export function formatMonth(ymd: string): string {
+  const [year, month] = ymd.split('-');
+  return `${MONTHS[Number(month) - 1]}/${year.slice(2)}`;
+}
+
+/** Hoje no fuso do aparelho, como dd/mm/aaaa. */
+export function todayBR(now = new Date()): string {
+  return now.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+}
+
+/** dd/mm/aaaa para AAAA-MM-DD; o texto volta como veio se não der para ler, e o schema recusa. */
+export function parseDateBR(text: string): string {
+  const match = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(text.trim());
+  if (!match) return text;
+  const [, day, month, year] = match;
+  return `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
+}
+
 /** Tempo de espera em dias corridos: "hoje", "há 1 dia", "há 12 dias". */
 export function formatWaiting(iso: string, now = new Date()): string {
   const days = Math.floor((now.getTime() - new Date(iso).getTime()) / 86_400_000);

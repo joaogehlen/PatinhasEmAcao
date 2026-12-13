@@ -162,6 +162,12 @@ export default function ProfileScreen() {
           </Card>
         )}
 
+        {can('contas:view') && (
+          <Card style={styles.menu}>
+            <ListItem icon="donate" title="Prestação de contas" onPress={() => router.push('/contas')} />
+          </Card>
+        )}
+
         {can('caso:manage') && (
           <Card style={styles.menu}>
             <ListItem icon="megaphone" title="Casos abertos" onPress={() => router.push('/casos')} />

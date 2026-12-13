@@ -17,12 +17,13 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { STATUS_LABELS } from '@/domain/entities/Animal';
+import { GASTO_CATEGORY_LABELS } from '@/domain/entities/Gasto';
 import { vaquinhaProgress, vaquinhaRemaining, type Vaquinha, type VaquinhaEntrada } from '@/domain/entities/Vaquinha';
 import { Icon } from '@/presentation/components/Icon';
 import { StatusBadge } from '@/presentation/components/StatusBadge';
 import { PhotoViewer } from '@/presentation/components/PhotoViewer';
 import { AppText, Button, Card, FormError, Pill, SectionHeader, TextField } from '@/presentation/components/ui';
-import { describeError, formatDate, formatDateTime, formatMoney, parseMoney } from '@/presentation/format';
+import { describeError, formatDate, formatDateTime, formatDay, formatMoney, parseMoney } from '@/presentation/format';
 import { useFocusedQuery } from '@/presentation/hooks/useFocusedQuery';
 import { useKeyboardVisible } from '@/presentation/hooks/useKeyboardVisible';
 import { useAuth, useCurrentUser, useServices } from '@/presentation/providers/AppProviders';
@@ -37,7 +38,7 @@ import { colors, gradients, radius, rules, shadows, spacing, statusStyles } from
  */
 export default function VaquinhaDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { vaquinhas, animals } = useServices();
+  const { vaquinhas, animals, gastos } = useServices();
   const { can } = useAuth();
   const actor = useCurrentUser();
   const router = useRouter();
@@ -47,11 +48,16 @@ export default function VaquinhaDetailScreen() {
   const canManage = can('vaquinha:manage');
 
   const query = useCallback(async () => {
-    const [vaquinha, entradas] = await Promise.all([vaquinhas.getById(actor, id), vaquinhas.entradas(actor, id)]);
+    const [vaquinha, entradas, usos] = await Promise.all([
+      vaquinhas.getById(actor, id),
+      vaquinhas.entradas(actor, id),
+      // Gastos pagos com esta vaquinha (RF0015). Falha aqui só esconde a seção.
+      gastos.list(actor, { vaquinhaId: id }).catch(() => []),
+    ]);
     // Animal excluído depois de vinculado: a campanha continua, sem o cartão.
     const animal = vaquinha.animalId ? await animals.getById(vaquinha.animalId).catch(() => null) : null;
-    return { vaquinha, entradas, animal };
-  }, [vaquinhas, animals, actor, id]);
+    return { vaquinha, entradas, usos, animal };
+  }, [vaquinhas, animals, gastos, actor, id]);
   const { data, error, loading, reload } = useFocusedQuery(query);
 
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
@@ -70,7 +76,7 @@ export default function VaquinhaDetailScreen() {
     );
   }
 
-  const { vaquinha, entradas, animal } = data;
+  const { vaquinha, entradas, usos, animal } = data;
   const progress = vaquinhaProgress(vaquinha);
   const remaining = vaquinhaRemaining(vaquinha);
 
@@ -309,6 +315,31 @@ export default function VaquinhaDetailScreen() {
               </Card>
             )}
           </View>
+
+          {usos.length > 0 && (
+            <View style={{ gap: spacing.md }}>
+              <SectionHeader
+                title="Como foi usado"
+                icon="list"
+                subtitle={`${formatMoney(usos.reduce((sum, g) => sum + g.amountCents, 0))} em ${usos.length} ${usos.length === 1 ? 'gasto' : 'gastos'}`}
+              />
+              <Card>
+                {usos.map((gasto, index) => (
+                  <View key={gasto.id} style={[styles.entrada, index > 0 && styles.entradaDivider]}>
+                    <View style={{ flex: 1, gap: 2 }}>
+                      <AppText variant="bodyStrong">− {formatMoney(gasto.amountCents)}</AppText>
+                      <AppText variant="body" color={colors.textSoft}>
+                        {gasto.description}
+                      </AppText>
+                      <AppText variant="caption" color={colors.textMuted}>
+                        {GASTO_CATEGORY_LABELS[gasto.category]} · {formatDay(gasto.spentOn)}
+                      </AppText>
+                    </View>
+                  </View>
+                ))}
+              </Card>
+            </View>
+          )}
         </View>
       </ScrollView>
 
