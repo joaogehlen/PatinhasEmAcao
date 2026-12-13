@@ -3,7 +3,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, ScrollView, Share, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
@@ -107,6 +107,18 @@ export default function AnimalDetailScreen() {
         },
       ],
     );
+  }
+
+  /**
+   * Divulgação pelo WhatsApp e afins, com o compartilhamento do sistema. Sem
+   * link: o Expo Go não tem endereço estável que abra o app.
+   */
+  function shareAnimal() {
+    const message =
+      `${animal.name} está disponível para adoção na ONG Patinhas em Ação, em Arvorezinha/RS. ` +
+      `${SPECIES_LABELS[animal.species]}, porte ${SIZE_LABELS[animal.size].toLowerCase()}, ${formatAge(animal.ageMonths).toLowerCase()}.\n\n` +
+      `${animal.description}\n\nConheça no app Patinhas em Ação.`;
+    Share.share({ message, title: `Adote ${animal.name}` }).catch(() => undefined);
   }
 
   function confirmDelete() {
@@ -224,6 +236,10 @@ export default function AnimalDetailScreen() {
                 onPress={() => router.push({ pathname: '/adocoes/new/[animalId]', params: { animalId: animal.id } })}
               />
             )
+          )}
+
+          {animal.status === 'disponivel' && !pending && (
+            <Button title="Compartilhar" icon="megaphone" variant="outline" onPress={shareAnimal} />
           )}
 
           <View style={styles.section}>
