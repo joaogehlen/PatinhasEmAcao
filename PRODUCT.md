@@ -33,9 +33,9 @@ O app acompanha o animal individual do primeiro avistamento até a adoção, em 
 
 ## Capabilities and Constraints
 
-**Já existe (Sprints 1, 2 e 3):** cadastro e login com sessão persistente; dois perfis (morador, admin) e o modo convidado, que denuncia sem conta; CRUD de animais com foto de câmera ou galeria; catálogo com busca e filtros; CRUD de usuários para admin com exclusão lógica; GPS na denúncia e mapa das ocorrências como tela inicial; alteração de status com observação e timeline gravada no banco; denúncia sem conexão, enviada quando a internet volta; vaquinhas com capa, detalhes, galeria, lançamentos de arrecadação e chave PIX copiável; mural de notícias da ONG; formulário de adoção com fila de avaliação; foto de perfil; central de avisos dentro do app.
+**Já existe (Sprints 1, 2, 3 e final):** cadastro e login com sessão persistente; dois perfis (morador, admin) e o modo convidado, que denuncia sem conta; CRUD de animais com foto de câmera ou galeria; catálogo com busca e filtros; CRUD de usuários para admin com exclusão lógica; GPS na denúncia e mapa das ocorrências como tela inicial; alteração de status com observação e timeline gravada no banco; denúncia sem conexão, enviada quando a internet volta; vaquinhas com capa, detalhes, galeria, lançamentos de arrecadação e chave PIX copiável; mural de notícias da ONG; formulário de adoção com fila de avaliação; foto de perfil; central de avisos dentro do app; fila de casos abertos com acionamento da equipe; prestação de contas com gastos e resumo mensal; lembretes de contato pós-adoção com registro de devolução; painel da ONG; recuperação de senha por código; compartilhamento do animal disponível.
 
-Lares temporários saíram do escopo. **Sprint final:** prestação de contas, fila de casos abertos, pós-adoção e testes de usabilidade.
+Lares temporários saíram do escopo. **Falta:** testes de usabilidade com a ONG (PB20) e a documentação final.
 
 **Restrições técnicas:**
 - Expo SDK 58 / React Native 0.88, distribuído via Expo Go — sem código nativo customizado.

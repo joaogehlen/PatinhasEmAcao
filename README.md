@@ -203,8 +203,16 @@ Além do previsto: pedido de adoção novo avisa os admins e a avaliação avisa
 
 ### Sprint final — Refinamento e QA
 
-- PB19 / PB29 — Prestação de contas visual e periódica (RF0015, RF0022, RF0023)
+| PB | Entrega | RF | Migração |
+| --- | --- | --- | --- |
+| PB28 | **Fila de casos abertos** — denúncias ainda sem resgate, da mais antiga para a mais nova, com o total e o responsável de cada caso. **Acionamento**: o admin chama alguém da equipe pela página do animal, a pessoa recebe aviso, e o painel mostra quantos casos cada um recebeu | RF0021, RF0022 | `0012` |
+| PB19 / PB29 | **Prestação de contas** — o admin lança os gastos (categoria, data, vaquinha que pagou); a tela mostra o mês atual, as barras dos últimos 12 meses e os gastos; a vaquinha ganha "Como foi usado". O resumo mensal é calculado, igual para todos | RF0015, RF0023 | `0013` |
+| PB27 | **Pós-adoção** — aprovar um pedido cria lembretes de contato para 2, 7 e 14 dias; o admin liga, abre o WhatsApp e registra o resultado. Devolução volta o animal para disponível | RF0020 | `0014` |
+| — | **Painel da ONG** — denúncias, resgates, adoções e devoluções no período, casos abertos, tempo médio até o resgate e acionamentos por pessoa | — | `0015` |
+| — | **Esqueci minha senha** — código por e-mail e senha nova no app. Exige `{{ .Token }}` no template do Supabase ([supabase/README.md](supabase/README.md)) | — | — |
+| — | **Compartilhar** o animal disponível para adoção pelo WhatsApp e afins | — | — |
+
+Pendentes:
+
 - PB20 — Polimento de UI/UX e testes de usabilidade com a ONG
-- PB27 — Acompanhamento pós-adoção (RF0020)
-- PB28 — Fila de casos abertos (RF0021), vindo da Sprint 2
 - PB21 — Documentação final e apresentação
