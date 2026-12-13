@@ -162,6 +162,12 @@ export default function ProfileScreen() {
           </Card>
         )}
 
+        {can('caso:manage') && (
+          <Card style={styles.menu}>
+            <ListItem icon="megaphone" title="Casos abertos" onPress={() => router.push('/casos')} />
+          </Card>
+        )}
+
         <Card style={styles.menu}>
           <ListItem icon="logout" title="Sair da conta" onPress={confirmLogout} danger />
         </Card>

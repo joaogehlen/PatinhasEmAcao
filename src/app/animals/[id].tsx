@@ -32,7 +32,7 @@ const JOURNEY: AnimalStatus[] = ANIMAL_STATUSES.filter((status) => status !== 'e
 
 export default function AnimalDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { animals, vaquinhas, adocoes } = useServices();
+  const { animals, vaquinhas, adocoes, casos } = useServices();
   const { user, can } = useAuth();
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -41,8 +41,9 @@ export default function AnimalDetailScreen() {
   const heroHeight = Math.round(Math.min(window.height * 0.46, window.width * 1.1));
 
   const canSeeVaquinhas = can('vaquinha:view');
+  const canManageCasos = can('caso:manage');
   const query = useCallback(async () => {
-    const [animal, history, campaigns, openAdocao] = await Promise.all([
+    const [animal, history, campaigns, openAdocao, acionamentos] = await Promise.all([
       animals.getById(id),
       animals.statusHistory(id),
       // Convidado não vê vaquinhas; para ele a seção simplesmente não existe.
@@ -52,9 +53,11 @@ export default function AnimalDetailScreen() {
         : Promise.resolve([]),
       // Pedido de adoção em aberto desta pessoa: troca o botão pelo acompanhamento.
       user ? adocoes.openFor(user, id).catch(() => null) : Promise.resolve(null),
+      // Quem da equipe foi chamado para o caso; só o admin vê.
+      canManageCasos && user && !isPendingReport(id) ? casos.history(user, id).catch(() => []) : Promise.resolve([]),
     ]);
-    return { animal, history, campaigns, openAdocao };
-  }, [animals, vaquinhas, adocoes, canSeeVaquinhas, user, id]);
+    return { animal, history, campaigns, openAdocao, acionamentos };
+  }, [animals, vaquinhas, adocoes, casos, canSeeVaquinhas, canManageCasos, user, id]);
   const { data, error, loading, reload } = useFocusedQuery(query);
   const [changing, setChanging] = useState(false);
   const [statusNote, setStatusNote] = useState('');
@@ -71,7 +74,7 @@ export default function AnimalDetailScreen() {
     );
   }
 
-  const { animal, history, campaigns, openAdocao } = data;
+  const { animal, history, campaigns, openAdocao, acionamentos } = data;
   // Pendente ainda não existe no servidor: nada a editar, excluir ou avançar.
   const pending = isPendingReport(animal.id);
   const canEdit = !pending && animals.canEdit(user, animal);
@@ -291,6 +294,38 @@ export default function AnimalDetailScreen() {
                   );
                 })}
               </View>
+            </View>
+          )}
+
+          {/* Atendimento (RF0022): quem foi chamado para o caso, o mais recente primeiro. */}
+          {canManageCasos && !pending && animal.status !== 'adotado' && (
+            <View style={styles.section}>
+              <SectionHeader title="Atendimento" icon="volunteer" />
+              {acionamentos.length > 0 && (
+                <Card style={{ gap: spacing.md }}>
+                  {acionamentos.map((entry, index) => (
+                    <View key={entry.id} style={styles.timelineAuthor}>
+                      <Avatar name={entry.adminName ?? undefined} uri={entry.adminAvatar} size={28} />
+                      <View style={{ flex: 1 }}>
+                        <AppText variant="bodyStrong" color={index === 0 ? colors.text : colors.textMuted}>
+                          {entry.adminName ?? 'Conta excluída'}
+                          {index === 0 ? ' · responsável' : ''}
+                        </AppText>
+                        <AppText variant="caption" color={colors.textMuted}>
+                          {formatDateTime(entry.createdAt)}
+                          {entry.note ? ` · ${entry.note}` : ''}
+                        </AppText>
+                      </View>
+                    </View>
+                  ))}
+                </Card>
+              )}
+              <Button
+                title={acionamentos.length > 0 ? 'Acionar outra pessoa' : 'Acionar alguém'}
+                icon="volunteer"
+                variant="outline"
+                onPress={() => router.push({ pathname: '/casos/acionar/[animalId]', params: { animalId: animal.id } })}
+              />
             </View>
           )}
 

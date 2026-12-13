@@ -1,3 +1,4 @@
+import type { Acionamento } from '@/domain/entities/Acionamento';
 import type { Adocao } from '@/domain/entities/Adocao';
 import type { Animal, AnimalStatusChange } from '@/domain/entities/Animal';
 import type { Aviso } from '@/domain/entities/Aviso';
@@ -7,6 +8,7 @@ import type { Vaquinha, VaquinhaEntrada } from '@/domain/entities/Vaquinha';
 import { ConflictError, DomainError, ForbiddenError, NotFoundError, OfflineError } from '@/domain/errors';
 
 import type {
+  AcionamentoDetalheRow,
   AdocaoDetalheRow,
   AdocaoInsert,
   AnimalInsert,
@@ -243,6 +245,19 @@ export function toAviso(row: AvisoRow): Aviso {
     adocaoId: row.adocao_id,
     readAt: row.read_at,
     createdAt: row.created_at,
+  };
+}
+
+export function toAcionamento(row: AcionamentoDetalheRow): Acionamento {
+  return {
+    id: row.id,
+    animalId: row.animal_id,
+    adminId: row.admin_id,
+    note: row.note,
+    createdBy: row.created_by,
+    createdAt: row.created_at,
+    adminName: row.admin_name,
+    adminAvatar: row.admin_avatar,
   };
 }
 

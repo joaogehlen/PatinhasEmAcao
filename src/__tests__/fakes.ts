@@ -1,4 +1,5 @@
 import type { AuthProvider, Clock, CreateUserInput, IdGenerator, SignUpInput } from '@/application/ports';
+import type { Acionamento } from '@/domain/entities/Acionamento';
 import type { Adocao, AdocaoStatus } from '@/domain/entities/Adocao';
 import type { Animal, AnimalStatus, AnimalStatusChange } from '@/domain/entities/Animal';
 import type { Aviso } from '@/domain/entities/Aviso';
@@ -6,6 +7,7 @@ import type { Noticia } from '@/domain/entities/Noticia';
 import type { Vaquinha, VaquinhaEntrada } from '@/domain/entities/Vaquinha';
 import type { User, UserRole } from '@/domain/entities/User';
 import { AuthenticationError, ConflictError } from '@/domain/errors';
+import type { AcionamentoFilters, AcionamentoRepository } from '@/domain/repositories/AcionamentoRepository';
 import type { AdocaoFilters, AdocaoRepository } from '@/domain/repositories/AdocaoRepository';
 import type { AnimalFilters, AnimalRepository } from '@/domain/repositories/AnimalRepository';
 import type { AvisoRepository } from '@/domain/repositories/AvisoRepository';
@@ -360,6 +362,23 @@ export class InMemoryAvisoRepository implements AvisoRepository {
   }
   async markAllRead(userId: string, at: string) {
     for (const aviso of this.rows) if (aviso.userId === userId) aviso.readAt = at;
+  }
+}
+
+export class InMemoryAcionamentoRepository implements AcionamentoRepository {
+  readonly rows: Acionamento[] = [];
+
+  async list(filters: AcionamentoFilters = {}) {
+    return this.rows
+      .filter(
+        (a) =>
+          (!filters.animalIds || filters.animalIds.includes(a.animalId)) &&
+          (!filters.since || a.createdAt >= filters.since),
+      )
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  }
+  async create(acionamento: Acionamento) {
+    this.rows.push(acionamento);
   }
 }
 

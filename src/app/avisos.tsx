@@ -16,6 +16,7 @@ const KIND_ICONS: Record<AvisoKind, IconName> = {
   status_animal: 'paw',
   adocao_nova: 'heart',
   adocao_status: 'heart',
+  caso_acionado: 'volunteer',
 };
 
 /**

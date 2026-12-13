@@ -11,6 +11,13 @@ export function formatDate(iso: string): string {
   return new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' });
 }
 
+/** Tempo de espera em dias corridos: "hoje", "há 1 dia", "há 12 dias". */
+export function formatWaiting(iso: string, now = new Date()): string {
+  const days = Math.floor((now.getTime() - new Date(iso).getTime()) / 86_400_000);
+  if (days <= 0) return 'hoje';
+  return `há ${days} ${days === 1 ? 'dia' : 'dias'}`;
+}
+
 export function formatDateTime(iso: string): string {
   return new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
 }

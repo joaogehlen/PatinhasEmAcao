@@ -153,6 +153,21 @@ export type AvisoRow = {
   created_at: string;
 };
 
+/** Quem acionou e quando são carimbados pelo trigger guard_acionamento (0012). */
+export type AcionamentoRow = {
+  id: string;
+  animal_id: string;
+  admin_id: string;
+  created_by: string | null;
+  note: string | null;
+  created_at: string;
+};
+
+export type AcionamentoDetalheRow = AcionamentoRow & {
+  admin_name: string | null;
+  admin_avatar: string | null;
+};
+
 /**
  * Colunas que o cliente escreve. created_at e updated_at ficam de fora: são
  * do banco. O id vai junto porque os serviços já geram o UUID antes de gravar.
@@ -175,6 +190,7 @@ export type AdocaoInsert = Omit<AdocaoRow, 'created_at' | 'updated_at' | 'review
 export type AdocaoUpdate = Partial<Pick<AdocaoRow, 'status' | 'review_note'>>;
 /** Avisos nascem nos triggers; o cliente só marca como lido. */
 export type AvisoUpdate = Partial<Pick<AvisoRow, 'read_at'>>;
+export type AcionamentoInsert = Pick<AcionamentoRow, 'id' | 'animal_id' | 'admin_id' | 'note'>;
 
 export type Database = {
   public: {
@@ -234,10 +250,21 @@ export type Database = {
         Update: AvisoUpdate;
         Relationships: [];
       };
+      acionamentos: {
+        Row: AcionamentoRow;
+        Insert: AcionamentoInsert;
+        // Sem policy de UPDATE: acionar outra pessoa é um novo registro.
+        Update: Partial<AcionamentoInsert>;
+        Relationships: [];
+      };
     };
     Views: {
       adocoes_detalhe: {
         Row: AdocaoDetalheRow;
+        Relationships: [];
+      };
+      acionamentos_detalhe: {
+        Row: AcionamentoDetalheRow;
         Relationships: [];
       };
     };
